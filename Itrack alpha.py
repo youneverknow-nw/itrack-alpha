@@ -149,4 +149,5 @@ def main():
             print("Не понял. Введи 1, 2, 3 или 4.")
 
 
-main()
+if __name__ == "__main__":
+    main()
