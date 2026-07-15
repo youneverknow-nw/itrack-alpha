@@ -4,3 +4,9 @@ __pycache__/
 *.pyc
 listings.json
 .claude/
+iphone-bot/venv/
+iphone-bot/.env
+iphone-bot/tests/fixtures/avito_real.html
+iphone-bot/tests/fixtures/avito_search.html
+iphone-bot/logs/
+

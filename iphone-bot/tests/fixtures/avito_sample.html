@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>Avito sample</title></head>
+<body>
+<div data-marker="catalog-serp">
+
+  <div data-marker="item" data-item-id="1">
+    <a data-marker="item-title" href="/moskva/telefony/iphone_15_pro_256gb_1">
+      iPhone 15 Pro 256GB, отличное состояние, черный
+    </a>
+    <p data-marker="item-price">
+      <meta itemprop="price" content="72000">
+      72 000 ₽
+    </p>
+  </div>
+
+  <div data-marker="item" data-item-id="2">
+    <a data-marker="item-title" href="/moskva/telefony/iphone_15_pro_256gb_2">
+      iPhone 15 Pro 256 GB идеальное, синий
+    </a>
+    <p data-marker="item-price">
+      <meta itemprop="price" content="55000">
+      55 000 ₽
+    </p>
+  </div>
+
+  <div data-marker="item" data-item-id="3">
+    <a data-marker="item-title" href="/moskva/telefony/iphone_14_128gb_3">
+      Продам iPhone 14 128GB белый, хорошее
+    </a>
+    <p data-marker="item-price">
+      <meta itemprop="price" content="48000">
+      48 000 ₽
+    </p>
+  </div>
+
+  <!-- Junk / non-iPhone card: should be filtered out by validation -->
+  <div data-marker="item" data-item-id="4">
+    <a data-marker="item-title" href="/moskva/telefony/samsung_4">
+      Samsung Galaxy S23 256GB
+    </a>
+    <p data-marker="item-price">
+      <meta itemprop="price" content="60000">
+      60 000 ₽
+    </p>
+  </div>
+
+  <!-- Card with no price element -->
+  <div data-marker="item" data-item-id="5">
+    <a data-marker="item-title" href="/moskva/telefony/iphone_13_5">
+      iPhone 13 256GB зелёный
+    </a>
+  </div>
+
+</div>
+</body>
+</html>
