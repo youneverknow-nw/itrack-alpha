@@ -1,0 +1,26 @@
+# Telegram bot
+aiogram==3.29.1
+
+# Scraping (browser automation + HTML parsing)
+playwright==1.61.0
+beautifulsoup4==4.15.0
+lxml==6.1.1
+
+# Database
+psycopg2-binary==2.9.12
+
+# Background tasks
+celery==5.6.3
+redis==8.0.1
+
+# Utils
+python-dotenv==1.2.2
+
+# Testing
+pytest==9.1.1
+
+# --- Optional ---------------------------------------------------------------
+# Only needed for the FastAPI health-check / webhook deployment path.
+# Local development runs the bot via long polling and does not require these.
+# fastapi==0.115.0
+# uvicorn==0.32.0
