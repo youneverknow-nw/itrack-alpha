@@ -1,0 +1,11 @@
+[project]
+name = "antflight-bot"
+version = "0.1.0"
+description = "Telegram-бот: прогноз брачного лёта муравьёв по погоде и геолокации"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+# Тесты импортируют bot.* и tests.fixtures.* от корня проекта.
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"

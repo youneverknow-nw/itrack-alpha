@@ -1,0 +1,1877 @@
+# База видов. Правится руками, перечитывается по mtime без перезапуска бота.
+#
+# ОТКУДА ВЗЯТЫ ДАННЫЕ — честно, по полям:
+#
+#   name_sci      сверены с таксономией GBIF (species/match), все 59 точные.
+#   regions       проверено, что внутри каждой рамки есть находки GBIF.
+#                 Долю находок в рамке проверять НЕЛЬЗЯ: GBIF смещён
+#                 в Западную Европу, а рамки нарисованы под Россию.
+#   months        сверены с помесячным распределением находок GBIF там, где
+#                 находок хватало. Помечены комментарием «сверено с GBIF»
+#                 только исправленные записи; остальные прошли сверку молча.
+#                 ВАЖНО: GBIF показывает находки вида вообще — в основном
+#                 рабочих. Это проверяет ГРАНИЦЫ сезона, но не peak_months.
+#   temp_floor    у Lasius niger — измерение из Flying Ant Survey (Hart et al.).
+#   wind_ceiling  У остальных видов — экстраполяция, помечена «# оценка».
+#   всё остальное (temp_min, temp_opt, wind_max, anchor, окна лёта, habitats,
+#                 peak_months, note, tactics) — общее знание, БЕЗ проверки
+#                 по источникам. Верить умеренно, править по своим наблюдениям.
+#
+# Пересверить месяцы: .venv/bin/python -m tools.gbif_phenology
+#
+# Пометка «# оценка» означает экстраполяцию, а не измеренное значение.
+# Без пометки стоят только числа из литературы — на сегодня это temp_floor и
+# wind_ceiling у Lasius niger (13 °C и 6,3 м/с, Flying Ant Survey, Hart et al.).
+#
+# Дефолты для экстраполяции: temp_floor = temp_min - 7, wind_ceiling = wind_max * 1.3,
+# у термофилов (Cataglyphis, Messor, Camponotus turkestanicus) пол не ниже temp_min - 4.
+# vpd_ceiling ≈ vpd_max * 1.7.
+#
+# Ориентиры vpd_max / soil_moisture_min по зонам:
+#   лес и луг умеренной зоны   0,8–1,1 кПа / 0,15–0,22 м³/м³
+#   степь и полупустыня        1,8–2,5 кПа / 0,05–0,10 м³/м³
+#   влажные тропики            0,6–0,9 кПа / 0,20–0,28 м³/м³
+
+# =============================================================================
+# Палеарктика, средняя полоса
+# =============================================================================
+
+- id: lasius_niger
+  name_ru: Чёрный садовый муравей
+  name_sci: Lasius niger
+  status: dominant
+  habitats: [city, park, meadow, forest_edge]
+  regions:
+    - bbox: [36.0, 20.0, 70.0, 60.0]
+  months: [6, 7, 8]
+  peak_months: [7, 8]
+  anchor: sunset
+  win_start_min: -90
+  win_end_min: 60
+  temp_min: 20
+  temp_opt: [24, 29]
+  temp_max: 35
+  temp_floor: 13            # измерено, Flying Ant Survey
+  vpd_max: 0.9              # оценка
+  vpd_ceiling: 1.6          # оценка
+  soil_moisture_min: 0.18   # оценка
+  rain_prev_mm: 2.5
+  wind_max: 5
+  wind_ceiling: 6.3         # измерено, Flying Ant Survey
+  founding: claustral
+  host: null
+  note: >
+    Массовый и предсказуемый. Асфальт, южные стены, фонари, лужи.
+    Волна дилатированных маток по мокрому на следующее утро.
+  tactics: >
+    За 1,5 ч до заката и час после, фонарь и обход бордюров.
+    Утром после лёта — мокрый асфальт.
+
+- id: lasius_flavus
+  name_ru: Жёлтый земляной муравей
+  name_sci: Lasius flavus
+  status: dominant
+  habitats: [meadow, park, wetland]
+  regions:
+    - bbox: [36.0, 20.0, 68.0, 60.0]
+  months: [7, 8, 9]
+  peak_months: [8]
+  anchor: sunset
+  win_start_min: -60
+  win_end_min: 90
+  temp_min: 19
+  temp_opt: [22, 27]
+  temp_max: 33
+  temp_floor: 12            # оценка
+  vpd_max: 0.85             # оценка
+  vpd_ceiling: 1.45         # оценка
+  soil_moisture_min: 0.19   # оценка
+  rain_prev_mm: 2.5
+  wind_max: 4.5
+  wind_ceiling: 5.9         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Подземный, наверх выходит почти только на лёт. Луга и старые газоны
+    с земляными холмиками. Часто летит в один вечер с niger, но позже по сезону.
+  tactics: >
+    Холмики на некошеном лугу, сумерки. Матки крупные жёлто-оранжевые,
+    заметны на светлом асфальте и на ткани.
+
+- id: lasius_umbratus
+  name_ru: Пахучий подземный муравей
+  name_sci: Lasius umbratus
+  status: interesting
+  habitats: [forest, forest_edge, park]
+  regions:
+    - bbox: [40.0, 20.0, 66.0, 60.0]
+  months: [8, 9]
+  peak_months: [9]
+  anchor: sunset
+  win_start_min: -90
+  win_end_min: 60
+  temp_min: 17
+  temp_opt: [20, 25]
+  temp_max: 30
+  temp_floor: 10            # оценка
+  vpd_max: 0.8              # оценка
+  vpd_ceiling: 1.35         # оценка
+  soil_moisture_min: 0.20   # оценка
+  rain_prev_mm: 2.5
+  wind_max: 4
+  wind_ceiling: 5.2         # оценка
+  founding: parasitic
+  host: lasius_niger
+  note: >
+    Осенний лёт, самый поздний из наших Lasius. Матка не основывает сама:
+    ей нужно захватить гнездо L. niger или L. flavus.
+  tactics: >
+    Сентябрьские сумерки после тёплого дня. Матка тёмно-жёлтая, пахнет лимоном
+    при беспокойстве — по запаху и опознаётся.
+
+- id: lasius_fuliginosus
+  name_ru: Пахучий муравей-древоточец
+  name_sci: Lasius fuliginosus
+  status: interesting
+  habitats: [forest, forest_edge, park]
+  regions:
+    - bbox: [40.0, 10.0, 66.0, 60.0]
+  months: [7, 8]
+  peak_months: [7, 8]
+  anchor: sunset
+  win_start_min: -90
+  win_end_min: 60
+  temp_min: 19
+  temp_opt: [22, 28]
+  temp_max: 33
+  temp_floor: 12            # оценка
+  vpd_max: 0.85             # оценка
+  vpd_ceiling: 1.45         # оценка
+  soil_moisture_min: 0.19   # оценка
+  rain_prev_mm: 2.5
+  wind_max: 4
+  wind_ceiling: 5.2         # оценка
+  founding: parasitic
+  host: lasius_umbratus
+  note: >
+    Угольно-чёрный и блестящий, строит картонные гнёзда в дуплах.
+    Двойной паразитизм: матке нужна колония umbratus, которая сама
+    паразитирует на niger. Оттого и редкость в коллекциях.
+  tactics: >
+    Старые липы и дубы с дуплами, вечер. Гнездо выдаёт кисловатый запах
+    и чёрные тропы по стволу.
+
+- id: formica_sanguinea
+  name_ru: Кроваво-красный муравей-рабовладелец
+  name_sci: Formica sanguinea
+  status: interesting
+  habitats: [forest_edge, forest]
+  regions:
+    - bbox: [42.0, 10.0, 66.0, 60.0]
+  months: [6, 7]
+  peak_months: [7]
+  anchor: clock
+  hour_from: 11
+  hour_to: 17
+  temp_min: 21
+  temp_opt: [24, 30]
+  temp_max: 36
+  temp_floor: 14            # оценка
+  vpd_max: 1.0              # оценка
+  vpd_ceiling: 1.7          # оценка
+  soil_moisture_min: 0.16   # оценка
+  rain_prev_mm: 2.0
+  wind_max: 5
+  wind_ceiling: 6.5         # оценка
+  founding: parasitic
+  host: formica_fusca
+  note: >
+    Совершает набеги на гнёзда fusca и уносит коконы. Дневной лёт,
+    как у всех Formica, — закат ни при чём.
+  tactics: >
+    Опушки сосняков и вырубки в середине дня. Матка крупная,
+    с красной головой и грудью, ни с чем не путается.
+
+- id: myrmica_rubra
+  name_ru: Рыжая мирмика
+  name_sci: Myrmica rubra
+  status: dominant
+  habitats: [meadow, wetland, park, forest_edge]
+  regions:
+    - bbox: [40.0, 15.0, 68.0, 60.0]
+  months: [7, 8, 9]
+  peak_months: [8]
+  anchor: sunset
+  win_start_min: -240
+  win_end_min: 0
+  temp_min: 18
+  temp_opt: [21, 26]
+  temp_max: 32
+  temp_floor: 11            # оценка
+  vpd_max: 0.8              # оценка
+  vpd_ceiling: 1.35         # оценка
+  soil_moisture_min: 0.20   # оценка
+  rain_prev_mm: 2.0
+  wind_max: 4
+  wind_ceiling: 5.2         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Летит во второй половине дня, до заката, а не в сумерках.
+    Сырые луга, опушки, берега канав. Жалит ощутимо.
+  tactics: >
+    Днём после дождя обходить камни и доски на сырых участках —
+    матки садятся на землю и сразу сбрасывают крылья.
+
+- id: formica_fusca
+  name_ru: Бурый лесной муравей
+  name_sci: Formica fusca
+  status: dominant
+  habitats: [forest_edge, meadow, forest]
+  regions:
+    - bbox: [40.0, 15.0, 68.0, 60.0]
+  months: [5, 6, 7]
+  peak_months: [6]
+  anchor: clock
+  hour_from: 11
+  hour_to: 17
+  temp_min: 21
+  temp_opt: [24, 30]
+  temp_max: 36
+  temp_floor: 14            # оценка
+  vpd_max: 1.0              # оценка
+  vpd_ceiling: 1.7          # оценка
+  soil_moisture_min: 0.16   # оценка
+  rain_prev_mm: 2.0
+  wind_max: 5
+  wind_ceiling: 6.5         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Дневной лёт в жару, закат ни при чём. Опушки, вырубки, песчаные обочины.
+    Хозяин для целого ряда паразитических Formica.
+  tactics: >
+    Полдень тёплого дня, прогретые тропинки и пни. Матка чёрно-серая, матовая,
+    бегает быстро — искать глазами по земле, а не в воздухе.
+
+- id: formica_cunicularia
+  name_ru: Прыткий степной муравей
+  name_sci: Formica cunicularia
+  status: dominant
+  habitats: [meadow, steppe, forest_edge]
+  regions:
+    - bbox: [38.0, 20.0, 60.0, 60.0]
+  months: [6, 7]
+  peak_months: [6, 7]
+  anchor: clock
+  hour_from: 11
+  hour_to: 17
+  temp_min: 22
+  temp_opt: [25, 31]
+  temp_max: 38
+  temp_floor: 15            # оценка
+  vpd_max: 1.2              # оценка
+  vpd_ceiling: 2.0          # оценка
+  soil_moisture_min: 0.13   # оценка
+  rain_prev_mm: 1.5
+  wind_max: 5.5
+  wind_ceiling: 7.2         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Суше и южнее fusca, тот же дневной сценарий. Открытые склоны,
+    залежи, обочины грунтовок.
+  tactics: >
+    Прогретые южные склоны в середине дня. Матка с рыжеватой грудью,
+    отличима от fusca по контрасту.
+
+- id: solenopsis_fugax
+  name_ru: Вороватый муравей
+  name_sci: Solenopsis fugax
+  status: interesting
+  habitats: [meadow, steppe, forest_edge]
+  regions:
+    - bbox: [36.0, 15.0, 58.0, 60.0]
+  months: [7, 8]
+  peak_months: [7, 8]
+  anchor: sunset
+  win_start_min: -60
+  win_end_min: 120
+  temp_min: 20
+  temp_opt: [23, 28]
+  temp_max: 34
+  temp_floor: 13            # оценка
+  vpd_max: 0.9              # оценка
+  vpd_ceiling: 1.55         # оценка
+  soil_moisture_min: 0.17   # оценка
+  rain_prev_mm: 2.0
+  wind_max: 3.5
+  wind_ceiling: 4.6         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Живёт в стенках чужих гнёзд и таскает расплод. Матка 5–6 мм,
+    жёлтая, легко пропустить — летит на свет уже в темноте.
+  tactics: >
+    Белая простыня под фонарём или окно на первом этаже.
+    Смотреть внимательно: размером с крылатую тлю.
+
+- id: tetramorium_caespitum
+  name_ru: Дерновый муравей
+  name_sci: Tetramorium caespitum
+  status: dominant
+  habitats: [city, park, meadow]
+  regions:
+    - bbox: [36.0, 15.0, 62.0, 60.0]
+  months: [6, 7]
+  peak_months: [6, 7]
+  anchor: sunset
+  win_start_min: -120
+  win_end_min: 30
+  temp_min: 21
+  temp_opt: [24, 30]
+  temp_max: 35
+  temp_floor: 14            # оценка
+  vpd_max: 0.95             # оценка
+  vpd_ceiling: 1.6          # оценка
+  soil_moisture_min: 0.15   # оценка
+  rain_prev_mm: 2.0
+  wind_max: 4.5
+  wind_ceiling: 5.9         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Городской вид, гнездится в щелях тротуарной плитки. Лёт плотный
+    и короткий — весь двор за один вечер.
+  tactics: >
+    Тротуары и парковки за пару часов до заката. Матка ~8 мм,
+    чёрная, плотная, бегает по плитке — берётся руками.
+
+- id: camponotus_herculeanus
+  name_ru: Красногрудый древоточец
+  name_sci: Camponotus herculeanus
+  status: interesting
+  habitats: [forest]
+  regions:
+    - bbox: [45.0, 15.0, 70.0, 60.0]
+  months: [5, 6]
+  peak_months: [6]
+  anchor: clock
+  hour_from: 11
+  hour_to: 17
+  temp_min: 18
+  temp_opt: [21, 27]
+  temp_max: 33
+  temp_floor: 11            # оценка
+  vpd_max: 0.85             # оценка
+  vpd_ceiling: 1.45         # оценка
+  soil_moisture_min: 0.18   # оценка
+  rain_prev_mm: 2.5
+  wind_max: 4
+  wind_ceiling: 5.2         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Самый крупный наш муравей, матка 16–18 мм. Хвойный лес,
+    старые пни и валежник. Лёт ранний и растянутый.
+  tactics: >
+    Май–июнь, солнечная сторона старых пней в середине дня.
+    Матку видно за метр — промахнуться сложно.
+
+# =============================================================================
+# Юг Палеарктики: степь и полупустыня
+# =============================================================================
+
+- id: cataglyphis_aenescens
+  name_ru: Бегунок степной
+  name_sci: Cataglyphis aenescens
+  status: interesting
+  habitats: [steppe]
+  regions:
+    - bbox: [40.0, 30.0, 55.0, 60.0]
+  months: [6, 7, 8]
+  peak_months: [7]
+  anchor: clock
+  hour_from: 11
+  hour_to: 16
+  temp_min: 27
+  temp_opt: [31, 38]
+  temp_max: 46
+  temp_floor: 23            # оценка, термофил
+  vpd_max: 2.2              # оценка
+  vpd_ceiling: 3.5          # оценка
+  soil_moisture_min: 0.08   # оценка
+  rain_prev_mm: 1
+  wind_max: 6
+  wind_ceiling: 8           # оценка
+  founding: claustral
+  host: null
+  note: >
+    Летит днём в самую жару, обычно в течение 1–2 ч после дождя,
+    пока земля ещё влажная.
+  tactics: >
+    Открытая степь, южные склоны, обочины грунтовок.
+    Искать в 1–2 ч после полудня.
+
+- id: messor_structor
+  name_ru: Степной муравей-жнец
+  name_sci: Messor structor
+  status: dominant
+  habitats: [steppe, meadow]
+  regions:
+    - bbox: [38.0, 25.0, 55.0, 60.0]
+  months: [8, 9, 10]
+  peak_months: [9]
+  anchor: clock
+  hour_from: 9
+  hour_to: 14
+  temp_min: 22
+  temp_opt: [25, 31]
+  temp_max: 40
+  temp_floor: 18            # оценка, термофил
+  vpd_max: 2.0              # оценка
+  vpd_ceiling: 3.2          # оценка
+  soil_moisture_min: 0.09   # оценка
+  rain_prev_mm: 1.5
+  wind_max: 5.5
+  wind_ceiling: 7.2         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Осенний лёт, привязан к первым дождям после сухого лета.
+    Дорожки с шелухой семян выдают гнездо задолго до лёта.
+  tactics: >
+    Утро следующего дня после осеннего дождя. Матки крупные,
+    тёмные, с массивной головой — ходят по земле, не летают долго.
+
+- id: camponotus_turkestanicus
+  name_ru: Туркестанский древоточец
+  name_sci: Camponotus turkestanicus
+  status: interesting
+  habitats: [steppe]
+  regions:
+    - bbox: [36.0, 45.0, 48.0, 80.0]
+  months: [5, 6, 7]
+  peak_months: [6]
+  anchor: sunset
+  win_start_min: -30
+  win_end_min: 180
+  temp_min: 24
+  temp_opt: [27, 33]
+  temp_max: 41
+  temp_floor: 20            # оценка, термофил
+  vpd_max: 2.0              # оценка
+  vpd_ceiling: 3.2          # оценка
+  soil_moisture_min: 0.07   # оценка
+  rain_prev_mm: 1.0
+  wind_max: 5
+  wind_ceiling: 6.5         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Ночной вид полупустыни. Днём не показывается, лёт начинается
+    в сумерках и тянется в темноту.
+  tactics: >
+    Фонарь у заброшенных построек и в тугаях после захода солнца.
+    Матка крупная, тёмная с рыжими ногами.
+
+- id: aphaenogaster_subterranea
+  name_ru: Афеногастер подземный
+  name_sci: Aphaenogaster subterranea
+  status: interesting
+  habitats: [forest, forest_edge]
+  regions:
+    - bbox: [36.0, 10.0, 52.0, 50.0]
+  months: [7, 8]
+  peak_months: [7, 8]
+  anchor: sunset
+  win_start_min: -90
+  win_end_min: 60
+  temp_min: 20
+  temp_opt: [23, 28]
+  temp_max: 34
+  temp_floor: 13            # оценка
+  vpd_max: 1.0              # оценка
+  vpd_ceiling: 1.7          # оценка
+  soil_moisture_min: 0.16   # оценка
+  rain_prev_mm: 2.0
+  wind_max: 4
+  wind_ceiling: 5.2         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Широколиственный лес и его опушки, гнёзда под камнями и в подстилке.
+    Лёт вечерний и негустой, легко пропустить.
+  tactics: >
+    Лесные дороги и просеки в сумерках. Матка тонкая, длинноногая,
+    рыже-бурая, похожа на мелкую Camponotus.
+
+# =============================================================================
+# Ориентальная область: побережье ЮВА
+# =============================================================================
+
+- id: oecophylla_smaragdina
+  name_ru: Муравей-ткач
+  name_sci: Oecophylla smaragdina
+  status: dominant
+  habitats: [forest, forest_edge, park]
+  regions:
+    - bbox: [-12.0, 70.0, 28.0, 155.0]
+  months: [4, 5, 6, 7, 8, 9, 10, 11]
+  peak_months: [5, 6, 10, 11]
+  anchor: sunset
+  win_start_min: -60
+  win_end_min: 120
+  temp_min: 24
+  temp_opt: [26, 31]
+  temp_max: 37
+  temp_floor: 20            # оценка, тропик
+  vpd_max: 0.8              # оценка
+  vpd_ceiling: 1.35         # оценка
+  soil_moisture_min: 0.24   # оценка
+  rain_prev_mm: 3.0
+  wind_max: 4
+  wind_ceiling: 5.2         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Гнёзда из живых листьев, сшитых шёлком личинок, в кронах.
+    Лёт после ливня в сезон дождей, матка ярко-зелёная.
+  tactics: >
+    Свет у кромки леса и садов через час после заката.
+    Матка крупная и заметная, но кусается и брызгает кислотой.
+
+- id: pheidole_spp
+  name_ru: Фейдоле (сборная группа)
+  name_sci: Pheidole spp.
+  status: dominant
+  habitats: [city, park, meadow, forest_edge]
+  regions:
+    - bbox: [-12.0, 70.0, 30.0, 155.0]
+  months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  peak_months: [5, 6, 7, 8, 9, 10]
+  anchor: sunset
+  win_start_min: -60
+  win_end_min: 120
+  temp_min: 23
+  temp_opt: [25, 31]
+  temp_max: 37
+  temp_floor: 19            # оценка, тропик
+  vpd_max: 0.85             # оценка
+  vpd_ceiling: 1.45         # оценка
+  soil_moisture_min: 0.22   # оценка
+  rain_prev_mm: 2.5
+  wind_max: 4
+  wind_ceiling: 5.2         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Сборная запись на род: видов десятки, пороги у них близкие,
+    а определять придётся уже по добыче. Солдаты с крупной головой.
+  tactics: >
+    Вечер после дождя, свет и мокрый бетон. Матки мелкие, 4–7 мм,
+    летят массово — набрать легко, определить трудно.
+
+- id: carebara_diversa
+  name_ru: Каребара
+  name_sci: Carebara diversa
+  status: interesting
+  habitats: [forest, forest_edge, meadow]
+  regions:
+    - bbox: [-8.0, 72.0, 28.0, 125.0]
+  months: [4, 5, 6, 7, 8, 9, 10]
+  peak_months: [5, 6]
+  anchor: sunset
+  win_start_min: -30
+  win_end_min: 180
+  temp_min: 24
+  temp_opt: [26, 31]
+  temp_max: 36
+  temp_floor: 20            # оценка, тропик
+  vpd_max: 0.7              # оценка
+  vpd_ceiling: 1.2          # оценка
+  soil_moisture_min: 0.26   # оценка
+  rain_prev_mm: 4.0
+  wind_max: 3.5
+  wind_ceiling: 4.6         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Матка до 25 мм, одна из самых крупных в мире, при разнице
+    с рабочими в сотню раз. Лёт только после сильных ливней.
+  tactics: >
+    Ночь после настоящего ливня, свет у открытой земли.
+    Окно узкое — если пропустил ливень, ждать следующего.
+
+- id: odontomachus_rixosus
+  name_ru: Одонтомахус-капкан
+  name_sci: Odontomachus rixosus
+  status: interesting
+  habitats: [forest]
+  regions:
+    - bbox: [-8.0, 92.0, 25.0, 128.0]
+  months: [4, 5, 6, 7, 8, 9, 10]
+  peak_months: [5, 6, 9]
+  anchor: sunset
+  win_start_min: -30
+  win_end_min: 150
+  temp_min: 23
+  temp_opt: [25, 30]
+  temp_max: 35
+  temp_floor: 19            # оценка, тропик
+  vpd_max: 0.65             # оценка
+  vpd_ceiling: 1.1          # оценка
+  soil_moisture_min: 0.26   # оценка
+  rain_prev_mm: 3.5
+  wind_max: 3
+  wind_ceiling: 3.9         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Челюсти-капканы, захлопываются за доли миллисекунды.
+    Лесная подстилка и гнилая древесина во влажном лесу.
+  tactics: >
+    Влажный лес в первые часы темноты после дождя.
+    Матка не мельче рабочего, характерный силуэт головы виден сразу.
+
+- id: odontomachus_simillimus
+  name_ru: Одонтомахус открытых мест
+  name_sci: Odontomachus simillimus
+  status: interesting
+  habitats: [park, meadow, forest_edge, city]
+  regions:
+    - bbox: [-12.0, 90.0, 25.0, 155.0]
+  months: [3, 4, 5, 6, 7, 8, 9, 10, 11]
+  peak_months: [5, 6, 10]
+  anchor: sunset
+  win_start_min: -30
+  win_end_min: 150
+  temp_min: 24
+  temp_opt: [26, 31]
+  temp_max: 36
+  temp_floor: 20            # оценка, тропик
+  vpd_max: 0.75             # оценка
+  vpd_ceiling: 1.3          # оценка
+  soil_moisture_min: 0.23   # оценка
+  rain_prev_mm: 3.0
+  wind_max: 3.5
+  wind_ceiling: 4.6         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Тот же капкан, но держится открытых и нарушенных мест:
+    сады, обочины, огороды. Переносит сушь заметно лучше rixosus.
+  tactics: >
+    Сады и пустыри вечером после дождя, свет работает хуже —
+    искать по земле с фонарём.
+
+- id: polyrhachis_dives
+  name_ru: Полирахис-шелкопряд
+  name_sci: Polyrhachis dives
+  status: interesting
+  habitats: [forest_edge, park, wetland]
+  regions:
+    - bbox: [-10.0, 95.0, 30.0, 145.0]
+  months: [4, 5, 6, 7, 8, 9, 10]
+  peak_months: [5, 6]
+  anchor: sunset
+  win_start_min: -60
+  win_end_min: 120
+  temp_min: 23
+  temp_opt: [25, 31]
+  temp_max: 36
+  temp_floor: 19            # оценка, тропик
+  vpd_max: 0.8              # оценка
+  vpd_ceiling: 1.35         # оценка
+  soil_moisture_min: 0.22   # оценка
+  rain_prev_mm: 3.0
+  wind_max: 4
+  wind_ceiling: 5.2         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Строит гнёзда из шёлка и растительного мусора в кустарнике.
+    Чёрный, с шипами на груди, ни с кем не путается.
+  tactics: >
+    Кустарник и подлесок вечером. Матка чёрная с шипами,
+    садится на листву — обходить кусты с фонарём.
+
+- id: solenopsis_geminata
+  name_ru: Тропический огненный муравей
+  name_sci: Solenopsis geminata
+  status: dominant
+  habitats: [city, park, meadow]
+  regions:
+    - bbox: [-15.0, 70.0, 30.0, 155.0]
+  months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  peak_months: [5, 6, 7, 8, 9, 10]
+  anchor: clock
+  hour_from: 10
+  hour_to: 16
+  temp_min: 24
+  temp_opt: [27, 33]
+  temp_max: 38
+  temp_floor: 20            # оценка, тропик
+  vpd_max: 1.0              # оценка
+  vpd_ceiling: 1.7          # оценка
+  soil_moisture_min: 0.20   # оценка
+  rain_prev_mm: 2.5
+  wind_max: 4.5
+  wind_ceiling: 5.9         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Дневной лёт, обычно в первые часы после дождя. Инвазивный,
+    держится нарушенных мест: обочины, поля, стройки.
+  tactics: >
+    Полдень после дождя, открытая земля. Жалит очень болезненно —
+    работать пинцетом, не пальцами.
+
+- id: anoplolepis_gracilipes
+  name_ru: Жёлтый сумасшедший муравей
+  name_sci: Anoplolepis gracilipes
+  status: interesting
+  habitats: [city, park, forest_edge]
+  regions:
+    - bbox: [-15.0, 70.0, 30.0, 160.0]
+  months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  peak_months: []
+  anchor: sunset
+  founding: budding
+  host: null
+  note: >
+    Расселяется почкованием: часть рабочих уходит с маткой пешком.
+    Лёта маток в привычном виде нет — ловить нечего.
+  tactics: >
+    Заводится только фрагментом колонии с маткой. Инвазивный и
+    агрессивный, во многих странах в чёрных списках — проверь легальность.
+
+- id: diacamma_rugosum
+  name_ru: Диакамма
+  name_sci: Diacamma rugosum
+  status: interesting
+  habitats: [forest, forest_edge, park]
+  regions:
+    - bbox: [-10.0, 72.0, 28.0, 150.0]
+  months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  peak_months: []
+  anchor: sunset
+  founding: gamergate
+  host: null
+  note: >
+    Каста маток отсутствует как таковая: размножается одна
+    спарившаяся рабочая-гамергейт, остальным она обрывает геммы.
+  tactics: >
+    Лёта нет вообще. Заводится только выкопанным фрагментом
+    колонии вместе с гамергейтом.
+
+# =============================================================================
+# Европейская часть России: расширение
+# Рамка [44.0, 27.0, 68.0, 60.0] — от Кавказа до Архангельска,
+# от западной границы до Урала.
+# =============================================================================
+
+- id: lasius_platythorax
+  name_ru: Лазиус лесной
+  name_sci: Lasius platythorax
+  status: dominant
+  habitats: [forest, wetland, forest_edge]
+  regions:
+    - bbox: [46.0, 27.0, 66.0, 60.0]
+  months: [6, 7, 8]
+  peak_months: [7, 8]
+  anchor: sunset
+  win_start_min: -90
+  win_end_min: 60
+  temp_min: 19
+  temp_opt: [23, 28]
+  temp_max: 34
+  temp_floor: 12            # оценка
+  vpd_max: 0.8              # оценка
+  vpd_ceiling: 1.35         # оценка
+  soil_moisture_min: 0.21   # оценка
+  rain_prev_mm: 2.5
+  wind_max: 4.5
+  wind_ceiling: 5.9         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Двойник niger, разделили их только в 1991 году. Держится сырого леса,
+    торфяников и гнилой древесины, тогда как niger — открытых и сухих мест.
+    Летит в те же вечера.
+  tactics: >
+    Просеки и вырубки в сыром лесу, гнилые пни. От niger в поле отличить
+    почти нельзя — ориентируйся на биотоп, а не на матку.
+
+- id: lasius_brunneus
+  name_ru: Лазиус древесный
+  name_sci: Lasius brunneus
+  status: interesting
+  habitats: [forest, park]
+  regions:
+    - bbox: [44.0, 27.0, 60.0, 60.0]
+  months: [6, 7]
+  peak_months: [6, 7]
+  anchor: sunset
+  win_start_min: -120
+  win_end_min: 30
+  temp_min: 20
+  temp_opt: [23, 28]
+  temp_max: 34
+  temp_floor: 13            # оценка
+  vpd_max: 0.9              # оценка
+  vpd_ceiling: 1.55         # оценка
+  soil_moisture_min: 0.17   # оценка
+  rain_prev_mm: 2.0
+  wind_max: 4
+  wind_ceiling: 5.2         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Живёт в стволах живых деревьев и в деревянных постройках, на землю
+    почти не спускается. Двуцветный: грудь светлее брюшка.
+  tactics: >
+    Старые дубы и липы, деревянные дачи. Лёт заметен у стволов
+    в предзакатные часы, матки садятся на кору.
+
+- id: lasius_emarginatus
+  name_ru: Лазиус стенной
+  name_sci: Lasius emarginatus
+  status: dominant
+  habitats: [city, park, steppe]
+  regions:
+    - bbox: [44.0, 27.0, 56.0, 55.0]
+  months: [6, 7, 8]
+  peak_months: [7]
+  anchor: sunset
+  win_start_min: -90
+  win_end_min: 60
+  temp_min: 21
+  temp_opt: [24, 30]
+  temp_max: 36
+  temp_floor: 14            # оценка
+  vpd_max: 1.0              # оценка
+  vpd_ceiling: 1.7          # оценка
+  soil_moisture_min: 0.15   # оценка
+  rain_prev_mm: 2.0
+  wind_max: 5
+  wind_ceiling: 6.5         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Красно-бурая грудь, чёрное брюшко — самый нарядный из наших Lasius.
+    Скалы, подпорные стенки, кирпичная кладка. Активно осваивает города,
+    ползёт на север вслед за потеплением.
+  tactics: >
+    Южные стены зданий и каменные подпорки в тёплый вечер.
+    Матка крупная, контрастная, ни с чем не спутаешь.
+
+- id: lasius_psammophilus
+  name_ru: Лазиус песчаный
+  name_sci: Lasius psammophilus
+  status: interesting
+  habitats: [steppe, meadow, forest_edge]
+  regions:
+    - bbox: [44.0, 27.0, 60.0, 60.0]
+  months: [7, 8]
+  peak_months: [8]
+  anchor: sunset
+  win_start_min: -120
+  win_end_min: 30
+  temp_min: 21
+  temp_opt: [24, 30]
+  temp_max: 36
+  temp_floor: 14            # оценка
+  vpd_max: 1.1              # оценка
+  vpd_ceiling: 1.85         # оценка
+  soil_moisture_min: 0.12   # оценка
+  rain_prev_mm: 1.5
+  wind_max: 5
+  wind_ceiling: 6.5         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Из группы alienus, которую переописали в 2000-х. Сухие песчаные пустоши,
+    сосняки на песке, обочины. Светлее и мельче niger.
+  tactics: >
+    Песчаные боры и карьеры. Ищи в августовский вечер после дождя,
+    когда песок наконец промок.
+
+- id: lasius_mixtus
+  name_ru: Лазиус смешанный
+  name_sci: Lasius mixtus
+  status: interesting
+  habitats: [forest_edge, park, meadow]
+  regions:
+    - bbox: [46.0, 27.0, 66.0, 60.0]
+  months: [8, 9, 10]
+  peak_months: [9]
+  anchor: sunset
+  win_start_min: -90
+  win_end_min: 60
+  temp_min: 16
+  temp_opt: [19, 24]
+  temp_max: 29
+  temp_floor: 9             # оценка
+  vpd_max: 0.75             # оценка
+  vpd_ceiling: 1.3          # оценка
+  soil_moisture_min: 0.21   # оценка
+  rain_prev_mm: 2.5
+  wind_max: 4
+  wind_ceiling: 5.2         # оценка
+  founding: parasitic
+  host: lasius_niger
+  note: >
+    Самый поздний лёт сезона, бывает и в октябре по первым заморозкам.
+    Подземный, как umbratus, но светлее и мельче.
+  tactics: >
+    Тёплый день в конце сентября после холодной недели. Матки жёлтые,
+    садятся на асфальт и сразу лезут в щели.
+
+- id: myrmica_ruginodis
+  name_ru: Мирмика лесная
+  name_sci: Myrmica ruginodis
+  status: dominant
+  habitats: [forest, forest_edge, wetland]
+  regions:
+    - bbox: [48.0, 27.0, 68.0, 60.0]
+  months: [7, 8, 9]
+  peak_months: [8]
+  anchor: sunset
+  win_start_min: -240
+  win_end_min: 0
+  temp_min: 17
+  temp_opt: [20, 25]
+  temp_max: 31
+  temp_floor: 10            # оценка
+  vpd_max: 0.75             # оценка
+  vpd_ceiling: 1.3          # оценка
+  soil_moisture_min: 0.22   # оценка
+  rain_prev_mm: 2.0
+  wind_max: 4
+  wind_ceiling: 5.2         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Лесная сестра rubra, идёт дальше на север — до тайги. Гнёзда во мху,
+    под корой валежника, в подстилке. Летит днём, до заката.
+  tactics: >
+    Сырой лес и опушки во второй половине дня. Переворачивай валежник
+    и куски коры: матки часто сидят прямо под ними.
+
+- id: myrmica_scabrinodis
+  name_ru: Мирмика луговая
+  name_sci: Myrmica scabrinodis
+  status: dominant
+  habitats: [meadow, wetland, forest_edge]
+  regions:
+    - bbox: [44.0, 27.0, 66.0, 60.0]
+  months: [7, 8]            # сверено с GBIF: в сентябре находок почти нет
+  peak_months: [8]
+  anchor: sunset
+  win_start_min: -240
+  win_end_min: 0
+  temp_min: 18
+  temp_opt: [21, 26]
+  temp_max: 32
+  temp_floor: 11            # оценка
+  vpd_max: 0.85             # оценка
+  vpd_ceiling: 1.45         # оценка
+  soil_moisture_min: 0.20   # оценка
+  rain_prev_mm: 2.0
+  wind_max: 4
+  wind_ceiling: 5.2         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Самая массовая мирмика открытых мест. Сырые луга, болотца, канавы.
+    Хозяин для гусениц голубянок рода Phengaris.
+  tactics: >
+    Некошеный сырой луг днём. Матки мельче, чем у rubra, и темнее.
+
+- id: formica_rufa
+  name_ru: Рыжий лесной муравей
+  name_sci: Formica rufa
+  status: interesting
+  habitats: [forest]
+  regions:
+    - bbox: [46.0, 27.0, 66.0, 60.0]
+  months: [5, 6, 7]
+  peak_months: [6]
+  anchor: clock
+  hour_from: 10
+  hour_to: 16
+  temp_min: 19
+  temp_opt: [22, 28]
+  temp_max: 34
+  temp_floor: 12            # оценка
+  vpd_max: 0.9              # оценка
+  vpd_ceiling: 1.55         # оценка
+  soil_moisture_min: 0.18   # оценка
+  rain_prev_mm: 2.0
+  wind_max: 4.5
+  wind_ceiling: 5.9         # оценка
+  founding: parasitic
+  host: formica_fusca
+  protected: >
+    Охраняется в ряде регионов России и в большинстве стран Европы.
+    Разорять муравейники запрещено. Сбор маток в лёт под запрет обычно
+    не подпадает, но проверь региональную Красную книгу до выезда.
+  note: >
+    Тот самый купольный муравейник из хвои. Матка не основывает сама:
+    ей нужно захватить гнездо Formica fusca или serviformica.
+  tactics: >
+    Солнечный день в конце мая — июне, сосняки и ельники.
+    Крылатых видно прямо на куполе, разрывать его не нужно и нельзя.
+
+- id: formica_polyctena
+  name_ru: Малый лесной муравей
+  name_sci: Formica polyctena
+  status: interesting
+  habitats: [forest]
+  regions:
+    - bbox: [46.0, 27.0, 64.0, 60.0]
+  months: [5, 6, 7]
+  peak_months: [6]
+  anchor: clock
+  hour_from: 10
+  hour_to: 16
+  temp_min: 19
+  temp_opt: [22, 28]
+  temp_max: 34
+  temp_floor: 12            # оценка
+  vpd_max: 0.9              # оценка
+  vpd_ceiling: 1.55         # оценка
+  soil_moisture_min: 0.18   # оценка
+  rain_prev_mm: 2.0
+  wind_max: 4.5
+  wind_ceiling: 5.9         # оценка
+  founding: parasitic
+  host: formica_fusca
+  protected: >
+    Охраняется наравне с rufa, разорение гнёзд запрещено.
+    Проверь региональную Красную книгу до выезда.
+  note: >
+    Как rufa, но многоматочный и строит колонии из десятков куполов,
+    связанных тропами. Отличается от rufa отсутствием тёмного пятна
+    на затылке — в поле это разглядеть трудно.
+  tactics: >
+    Те же сроки и биотоп, что у rufa. Многоматочность означает
+    гораздо больше крылатых на куполе.
+
+- id: formica_pratensis
+  name_ru: Луговой муравей
+  name_sci: Formica pratensis
+  status: interesting
+  habitats: [meadow, forest_edge]
+  regions:
+    - bbox: [44.0, 27.0, 62.0, 60.0]
+  months: [6, 7]
+  peak_months: [6, 7]
+  anchor: clock
+  hour_from: 10
+  hour_to: 16
+  temp_min: 20
+  temp_opt: [24, 30]
+  temp_max: 36
+  temp_floor: 13            # оценка
+  vpd_max: 1.0              # оценка
+  vpd_ceiling: 1.7          # оценка
+  soil_moisture_min: 0.16   # оценка
+  rain_prev_mm: 2.0
+  wind_max: 5
+  wind_ceiling: 6.5         # оценка
+  founding: parasitic
+  host: formica_fusca
+  protected: >
+    Внесён в Красные книги ряда регионов России.
+    Проверь региональный список до сбора.
+  note: >
+    Купол ниже и площе, чем у rufa, из травы и стеблей, часто на открытом
+    лугу. Тёмная полоса на груди сверху.
+  tactics: >
+    Суходольные луга и опушки в середине дня, июнь — начало июля.
+
+- id: formica_rufibarbis
+  name_ru: Краснощёкий муравей
+  name_sci: Formica rufibarbis
+  status: dominant
+  habitats: [meadow, steppe, forest_edge]
+  regions:
+    - bbox: [44.0, 27.0, 62.0, 60.0]
+  months: [6, 7]
+  peak_months: [6, 7]
+  anchor: clock
+  hour_from: 11
+  hour_to: 17
+  temp_min: 22
+  temp_opt: [25, 31]
+  temp_max: 38
+  temp_floor: 15            # оценка
+  vpd_max: 1.2              # оценка
+  vpd_ceiling: 2.0          # оценка
+  soil_moisture_min: 0.13   # оценка
+  rain_prev_mm: 1.5
+  wind_max: 5.5
+  wind_ceiling: 7.2         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Красная грудь и щёки, чёрное брюшко. Сухие открытые места: обочины,
+    карьеры, пустыри, южные склоны. Хозяин для амазонки Polyergus.
+  tactics: >
+    Прогретые пустыри и грунтовки в полдень. Матка яркая, контрастная,
+    хорошо видна на светлом грунте.
+
+- id: formica_exsecta
+  name_ru: Узкоголовый муравей
+  name_sci: Formica exsecta
+  status: interesting
+  habitats: [forest_edge, meadow]
+  regions:
+    - bbox: [48.0, 27.0, 66.0, 60.0]
+  months: [6, 7, 8]
+  peak_months: [7]
+  anchor: clock
+  hour_from: 10
+  hour_to: 16
+  temp_min: 20
+  temp_opt: [23, 29]
+  temp_max: 35
+  temp_floor: 13            # оценка
+  vpd_max: 1.0              # оценка
+  vpd_ceiling: 1.7          # оценка
+  soil_moisture_min: 0.17   # оценка
+  rain_prev_mm: 2.0
+  wind_max: 4.5
+  wind_ceiling: 5.9         # оценка
+  founding: parasitic
+  host: formica_fusca
+  protected: >
+    Сокращается в численности, внесён в Красные книги ряда регионов.
+    Проверь региональный список.
+  note: >
+    Глубокая вырезка на затылке — отсюда название, видно даже в лупу.
+    Невысокие купола из травы на полянах и вырубках.
+  tactics: >
+    Сухие поляны и старые вырубки в июле, середина дня.
+
+- id: polyergus_rufescens
+  name_ru: Муравей-амазонка
+  name_sci: Polyergus rufescens
+  status: interesting
+  habitats: [meadow, steppe, forest_edge]
+  regions:
+    - bbox: [44.0, 27.0, 58.0, 60.0]
+  months: [7, 8]
+  peak_months: [7]
+  anchor: clock
+  hour_from: 12
+  hour_to: 18
+  temp_min: 22
+  temp_opt: [25, 31]
+  temp_max: 37
+  temp_floor: 15            # оценка
+  vpd_max: 1.1              # оценка
+  vpd_ceiling: 1.85         # оценка
+  soil_moisture_min: 0.14   # оценка
+  rain_prev_mm: 1.5
+  wind_max: 5
+  wind_ceiling: 6.5         # оценка
+  founding: parasitic
+  host: formica_rufibarbis
+  note: >
+    Сабельные челюсти, которыми нельзя ни копать, ни есть — только драться.
+    Живут исключительно за счёт рабов из Formica, самостоятельно не выживают.
+    Одна из главных редкостей средней полосы.
+  tactics: >
+    Ищи не лёт, а набег: колонна ярко-рыжих муравьёв, тащащих коконы,
+    в жаркий день после полудня. Гнездо-цель рядом, там же и крылатые.
+
+- id: camponotus_ligniperda
+  name_ru: Древоточец красногрудый
+  name_sci: Camponotus ligniperdus
+  status: interesting
+  habitats: [forest, forest_edge]
+  regions:
+    - bbox: [44.0, 27.0, 62.0, 60.0]
+  months: [5, 6, 7]
+  peak_months: [6]
+  anchor: clock
+  hour_from: 11
+  hour_to: 17
+  temp_min: 19
+  temp_opt: [22, 28]
+  temp_max: 34
+  temp_floor: 12            # оценка
+  vpd_max: 0.9              # оценка
+  vpd_ceiling: 1.55         # оценка
+  soil_moisture_min: 0.17   # оценка
+  rain_prev_mm: 2.5
+  wind_max: 4
+  wind_ceiling: 5.2         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Южный двойник herculeanus, крупнее и с более яркой красной перевязью
+    на брюшке. Сухие сосняки и дубравы, гнёзда в пнях и корнях.
+  tactics: >
+    Июнь, солнечные опушки в середине дня. Матка 16–18 мм,
+    красно-чёрная, видна за метр.
+
+- id: camponotus_vagus
+  name_ru: Древоточец чёрный
+  name_sci: Camponotus vagus
+  status: interesting
+  habitats: [forest, forest_edge]
+  regions:
+    - bbox: [44.0, 27.0, 60.0, 60.0]
+  months: [5, 6, 7]
+  peak_months: [6]
+  anchor: clock
+  hour_from: 11
+  hour_to: 17
+  temp_min: 20
+  temp_opt: [23, 29]
+  temp_max: 35
+  temp_floor: 13            # оценка
+  vpd_max: 1.0              # оценка
+  vpd_ceiling: 1.7          # оценка
+  soil_moisture_min: 0.15   # оценка
+  rain_prev_mm: 2.0
+  wind_max: 4.5
+  wind_ceiling: 5.9         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Целиком угольно-чёрный и мохнатый, без красных отметин. Сухие сосняки,
+    старые пни и сухостой на песке.
+  tactics: >
+    Прогретые сосновые вырубки в июне. Матка крупная, матово-чёрная,
+    в густых серых волосках.
+
+- id: camponotus_fallax
+  name_ru: Древоточец малый
+  name_sci: Camponotus fallax
+  status: interesting
+  habitats: [park, forest, forest_edge]
+  regions:
+    - bbox: [44.0, 27.0, 58.0, 55.0]
+  months: [6, 7]
+  peak_months: [6, 7]
+  anchor: sunset
+  win_start_min: -180
+  win_end_min: 0
+  temp_min: 21
+  temp_opt: [24, 30]
+  temp_max: 35
+  temp_floor: 14            # оценка
+  vpd_max: 1.0              # оценка
+  vpd_ceiling: 1.7          # оценка
+  soil_moisture_min: 0.15   # оценка
+  rain_prev_mm: 2.0
+  wind_max: 4
+  wind_ceiling: 5.2         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Самый мелкий из наших древоточцев, живёт в сухих ветках и стволах
+    лиственных, часто в садах и парках.
+  tactics: >
+    Старые яблони и дубы во второй половине дня. Колонии небольшие,
+    крылатых немного — ищи внимательно.
+
+- id: dolichoderus_quadripunctatus
+  name_ru: Четырёхточечный муравей
+  name_sci: Dolichoderus quadripunctatus
+  status: interesting
+  habitats: [forest, park, forest_edge]
+  regions:
+    - bbox: [44.0, 27.0, 58.0, 55.0]
+  months: [6, 7]
+  peak_months: [6, 7]
+  anchor: sunset
+  win_start_min: -240
+  win_end_min: 0
+  temp_min: 21
+  temp_opt: [24, 30]
+  temp_max: 35
+  temp_floor: 14            # оценка
+  vpd_max: 1.0              # оценка
+  vpd_ceiling: 1.7          # оценка
+  soil_moisture_min: 0.15   # оценка
+  rain_prev_mm: 2.0
+  wind_max: 3.5
+  wind_ceiling: 4.6         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Четыре светлых пятна на брюшке, ни с кем не спутать. Живёт в кронах
+    и сухих ветках лиственных, на землю почти не спускается.
+  tactics: >
+    Днём в кронах дубов и лип. Крылатые садятся на нижние ветки
+    и на светлую одежду.
+
+- id: temnothorax_spp
+  name_ru: Темноторакс (сборная группа)
+  name_sci: Temnothorax spp.
+  status: interesting
+  habitats: [forest, forest_edge, park, meadow]
+  regions:
+    - bbox: [44.0, 27.0, 66.0, 60.0]
+  months: [7, 8]
+  peak_months: [7, 8]
+  anchor: sunset
+  win_start_min: -240
+  win_end_min: 0
+  temp_min: 20
+  temp_opt: [23, 29]
+  temp_max: 35
+  temp_floor: 13            # оценка
+  vpd_max: 1.0              # оценка
+  vpd_ceiling: 1.7          # оценка
+  soil_moisture_min: 0.15   # оценка
+  rain_prev_mm: 1.5
+  wind_max: 3
+  wind_ceiling: 3.9         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Сборная запись на род: в европейской части десяток видов, различимых
+    только под микроскопом. Колонии по 50–200 особей в жёлуде, полой ветке,
+    под корой. Матка 4–5 мм.
+  tactics: >
+    Проще искать не лёт, а готовую колонию: расколоть сухую ветку
+    или жёлудь. Крылатые днём, летят слабо и недалеко.
+
+- id: myrmecina_graminicola
+  name_ru: Мирмецина
+  name_sci: Myrmecina graminicola
+  status: interesting
+  habitats: [forest, forest_edge]
+  regions:
+    - bbox: [44.0, 27.0, 60.0, 60.0]
+  months: [8, 9]
+  peak_months: [9]
+  anchor: sunset
+  win_start_min: -240
+  win_end_min: 0
+  temp_min: 17
+  temp_opt: [20, 25]
+  temp_max: 31
+  temp_floor: 10            # оценка
+  vpd_max: 0.75             # оценка
+  vpd_ceiling: 1.3          # оценка
+  soil_moisture_min: 0.21   # оценка
+  rain_prev_mm: 2.0
+  wind_max: 3
+  wind_ceiling: 3.9         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Мелкий скульптурный муравей подстилки, при опасности сворачивается
+    шариком и скатывается. Осенний лёт.
+  tactics: >
+    Лесная подстилка и мох в сентябре. Проще просеивать подстилку,
+    чем ловить лёт.
+
+- id: ponera_coarctata
+  name_ru: Понера
+  name_sci: Ponera coarctata
+  status: interesting
+  habitats: [forest, wetland]
+  regions:
+    - bbox: [44.0, 27.0, 58.0, 60.0]
+  months: [8, 9]
+  peak_months: [8, 9]
+  anchor: sunset
+  win_start_min: -120
+  win_end_min: 60
+  temp_min: 18
+  temp_opt: [21, 26]
+  temp_max: 32
+  temp_floor: 11            # оценка
+  vpd_max: 0.7              # оценка
+  vpd_ceiling: 1.2          # оценка
+  soil_moisture_min: 0.23   # оценка
+  rain_prev_mm: 2.5
+  wind_max: 3
+  wind_ceiling: 3.9         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Примитивный муравей с жалом, охотник на мелких членистоногих подстилки.
+    Колонии крошечные, до сотни особей.
+  tactics: >
+    Влажная подстилка и камни в сыром лесу, конец лета.
+    Лёт вялый, обычно проще найти гнездо под камнем.
+
+- id: tapinoma_erraticum
+  name_ru: Тапинома блуждающая
+  name_sci: Tapinoma erraticum
+  status: interesting
+  habitats: [steppe, meadow]
+  regions:
+    - bbox: [44.0, 27.0, 58.0, 60.0]
+  months: [6, 7, 8]
+  peak_months: [7]
+  anchor: sunset
+  win_start_min: -180
+  win_end_min: 30
+  temp_min: 21
+  temp_opt: [24, 30]
+  temp_max: 36
+  temp_floor: 14            # оценка
+  vpd_max: 1.1              # оценка
+  vpd_ceiling: 1.85         # оценка
+  soil_moisture_min: 0.13   # оценка
+  rain_prev_mm: 1.5
+  wind_max: 4.5
+  wind_ceiling: 5.9         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Пахнет прогорклым маслом, если раздавить. Сухие открытые места,
+    гнёзда мелкие и часто переезжают — отсюда «блуждающая».
+  tactics: >
+    Южные склоны и залежи в жаркий вечер. Многоматочность означает,
+    что одна матка колонию поднимет с трудом — бери несколько.
+
+- id: plagiolepis_vindobonensis
+  name_ru: Плагиолепис
+  name_sci: Plagiolepis vindobonensis
+  status: interesting
+  habitats: [steppe, meadow]
+  regions:
+    # Сверено с GBIF: в прежней рамке (европейская Россия) находок НОЛЬ.
+    # Реальный ареал — Центральная Европа и Балканы, что и следует
+    # из эпитета: vindobonensis значит «венский».
+    - bbox: [41.0, 4.0, 53.0, 24.0]
+  months: [7, 8]
+  peak_months: [7, 8]
+  anchor: sunset
+  win_start_min: -120
+  win_end_min: 60
+  temp_min: 22
+  temp_opt: [25, 31]
+  temp_max: 37
+  temp_floor: 15            # оценка
+  vpd_max: 1.2              # оценка
+  vpd_ceiling: 2.0          # оценка
+  soil_moisture_min: 0.12   # оценка
+  rain_prev_mm: 1.5
+  wind_max: 3
+  wind_ceiling: 3.9         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Один из самых мелких наших муравьёв, рабочий около 2 мм. Степные
+    и остепнённые участки, гнёзда под камнями.
+  tactics: >
+    Южные склоны в жару. Матка 4 мм, буроватая — легко принять
+    за крылатую тлю, смотри внимательно.
+
+- id: strongylognathus_testaceus
+  name_ru: Стронгилогнатус
+  name_sci: Strongylognathus testaceus
+  status: interesting
+  habitats: [meadow, steppe, park]
+  regions:
+    - bbox: [44.0, 27.0, 58.0, 60.0]
+  months: [7, 8]
+  peak_months: [7, 8]
+  anchor: sunset
+  win_start_min: -120
+  win_end_min: 30
+  temp_min: 21
+  temp_opt: [24, 30]
+  temp_max: 35
+  temp_floor: 14            # оценка
+  vpd_max: 0.95             # оценка
+  vpd_ceiling: 1.6          # оценка
+  soil_moisture_min: 0.15   # оценка
+  rain_prev_mm: 2.0
+  wind_max: 4
+  wind_ceiling: 5.2         # оценка
+  founding: parasitic
+  host: tetramorium_caespitum
+  note: >
+    Сабельные челюсти как у амазонки, но рабов не захватывает: живёт
+    в гнезде Tetramorium вместе с его маткой. Большая редкость.
+  tactics: >
+    Летит вместе с хозяином, в те же вечера. Смотри крылатых
+    в лёт Tetramorium: жёлто-бурые, с характерными челюстями.
+
+# =============================================================================
+# Юг Китая: Юньнань, Гуанси, Гуандун, Фуцзянь, Хайнань
+# Рамка [18.0, 97.0, 28.0, 122.0]. Субтропики и муссонные тропики:
+# лёт привязан к сезону дождей, а не к температуре — тепло там почти всегда.
+# =============================================================================
+
+- id: camponotus_japonicus
+  name_ru: Древоточец японский
+  name_sci: Camponotus japonicus
+  status: dominant
+  habitats: [park, city, meadow, forest_edge]
+  regions:
+    - bbox: [20.0, 97.0, 34.0, 124.0]
+  months: [4, 5, 6, 7]
+  peak_months: [5, 6]
+  anchor: clock
+  hour_from: 10
+  hour_to: 17
+  temp_min: 21
+  temp_opt: [25, 31]
+  temp_max: 37
+  temp_floor: 14            # оценка
+  vpd_max: 1.1              # оценка
+  vpd_ceiling: 1.85         # оценка
+  soil_moisture_min: 0.17   # оценка
+  rain_prev_mm: 2.5
+  wind_max: 4.5
+  wind_ceiling: 5.9         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Крупный чёрный древоточец, массовый вид Восточной Азии. Матка до 18 мм.
+    Парки, сады, обочины, гнёзда в земле под камнями.
+  tactics: >
+    Днём в мае — июне после дождя. Один из самых доступных крупных видов
+    региона, крылатых видно на открытых площадках.
+
+- id: camponotus_nicobarensis
+  name_ru: Древоточец никобарский
+  name_sci: Camponotus nicobarensis
+  status: dominant
+  habitats: [park, city, forest_edge]
+  regions:
+    - bbox: [18.0, 92.0, 27.0, 122.0]
+  months: [3, 4, 5, 6, 7, 8, 9, 10]
+  peak_months: [5, 6, 9]
+  anchor: sunset
+  win_start_min: -60
+  win_end_min: 120
+  temp_min: 24
+  temp_opt: [26, 32]
+  temp_max: 38
+  temp_floor: 20            # оценка, тропик
+  vpd_max: 0.9              # оценка
+  vpd_ceiling: 1.55         # оценка
+  soil_moisture_min: 0.20   # оценка
+  rain_prev_mm: 2.5
+  wind_max: 4
+  wind_ceiling: 5.2         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Оранжево-чёрный, растёт быстро и неприхотлив — оттого и популярен
+    у киперов. Гнёзда в древесине и под камнями, часто у жилья.
+  tactics: >
+    Сумерки после дождя, свет у построек. Матка около 15 мм,
+    контрастная рыже-чёрная.
+
+- id: camponotus_singularis
+  name_ru: Древоточец красноголовый
+  name_sci: Camponotus singularis
+  status: interesting
+  habitats: [forest]
+  regions:
+    - bbox: [18.0, 95.0, 26.0, 112.0]
+  months: [4, 5, 6, 7, 8, 9]
+  peak_months: [5, 6]
+  anchor: sunset
+  win_start_min: -30
+  win_end_min: 150
+  temp_min: 23
+  temp_opt: [25, 31]
+  temp_max: 36
+  temp_floor: 19            # оценка, тропик
+  vpd_max: 0.8              # оценка
+  vpd_ceiling: 1.35         # оценка
+  soil_moisture_min: 0.22   # оценка
+  rain_prev_mm: 3.0
+  wind_max: 3.5
+  wind_ceiling: 4.6         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Ярко-красная голова, чёрное тело в золотистых волосках — один из самых
+    эффектных муравьёв Азии. Ночной, лесной, колонии небольшие.
+  tactics: >
+    Ночь после дождя во влажном лесу, свет. Редок и медленно растёт,
+    но матку ни с чем не спутаешь.
+
+# Polyrhachis vicina Roger удалён: GBIF считает его гетеротипным синонимом
+# Polyrhachis dives, который в базе уже есть выше. Два имени одного вида
+# конкурировали за одни и те же два места в выдаче.
+
+- id: polyrhachis_illaudata
+  name_ru: Полирахис серебристый
+  name_sci: Polyrhachis illaudata
+  status: interesting
+  habitats: [forest, forest_edge]
+  regions:
+    - bbox: [18.0, 95.0, 28.0, 122.0]
+  months: [4, 5, 6, 7, 8, 9]
+  peak_months: [5, 6]
+  anchor: sunset
+  win_start_min: -60
+  win_end_min: 120
+  temp_min: 23
+  temp_opt: [25, 31]
+  temp_max: 36
+  temp_floor: 19            # оценка, тропик
+  vpd_max: 0.8              # оценка
+  vpd_ceiling: 1.35         # оценка
+  soil_moisture_min: 0.23   # оценка
+  rain_prev_mm: 3.0
+  wind_max: 3.5
+  wind_ceiling: 4.6         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Крупный чёрный полирахис в серебристом опушении, с длинными шипами.
+    Гнёзда в гнилой древесине и под корой во влажном лесу.
+  tactics: >
+    Влажный лес вечером после дождя. Крылатые садятся на стволы,
+    хорошо заметны на тёмной коре.
+
+- id: harpegnathos_venator
+  name_ru: Муравей-прыгун
+  name_sci: Harpegnathos venator
+  status: interesting
+  habitats: [forest]
+  regions:
+    - bbox: [18.0, 95.0, 26.0, 118.0]
+  months: [4, 5, 6, 7, 8, 9]
+  peak_months: [5, 6]
+  anchor: sunset
+  win_start_min: -30
+  win_end_min: 150
+  temp_min: 23
+  temp_opt: [25, 30]
+  temp_max: 35
+  temp_floor: 19            # оценка, тропик
+  vpd_max: 0.7              # оценка
+  vpd_ceiling: 1.2          # оценка
+  soil_moisture_min: 0.25   # оценка
+  rain_prev_mm: 3.5
+  wind_max: 3
+  wind_ceiling: 3.9         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Огромные глаза, длинные челюсти, прыгает на несколько сантиметров.
+    Рабочие способны спариваться и откладывать яйца, поэтому колония
+    переживает гибель матки — редкость среди муравьёв.
+  tactics: >
+    Влажный лес, подстилка и гнилая древесина, вечер после ливня.
+    Матка почти не отличается от рабочего размером.
+
+- id: odontoponera_denticulata
+  name_ru: Одонтопонера
+  name_sci: Odontoponera denticulata
+  status: dominant
+  habitats: [park, meadow, forest_edge, city]
+  regions:
+    - bbox: [18.0, 95.0, 26.0, 120.0]
+  months: [4, 5, 6, 7, 8, 9, 10]
+  peak_months: [5, 6, 9]
+  anchor: sunset
+  win_start_min: -60
+  win_end_min: 120
+  temp_min: 23
+  temp_opt: [25, 31]
+  temp_max: 36
+  temp_floor: 19            # оценка, тропик
+  vpd_max: 0.85             # оценка
+  vpd_ceiling: 1.45         # оценка
+  soil_moisture_min: 0.21   # оценка
+  rain_prev_mm: 2.5
+  wind_max: 3.5
+  wind_ceiling: 4.6         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Крупная скульптурная понерина с сильным жалом. Открытые и нарушенные
+    места, обочины, огороды. Охотится в одиночку.
+  tactics: >
+    Вечер после дождя, открытый грунт. Жалит болезненно —
+    работай пинцетом.
+
+- id: brachyponera_chinensis
+  name_ru: Брахипонера китайская
+  name_sci: Brachyponera chinensis
+  status: dominant
+  habitats: [forest_edge, park, city]
+  regions:
+    - bbox: [20.0, 97.0, 34.0, 124.0]
+  months: [5, 6, 7, 8, 9]
+  peak_months: [6, 7]
+  anchor: sunset
+  win_start_min: -60
+  win_end_min: 120
+  temp_min: 22
+  temp_opt: [25, 30]
+  temp_max: 35
+  temp_floor: 17            # оценка
+  vpd_max: 0.85             # оценка
+  vpd_ceiling: 1.45         # оценка
+  soil_moisture_min: 0.20   # оценка
+  rain_prev_mm: 2.5
+  wind_max: 3.5
+  wind_ceiling: 4.6         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Мелкая чёрная понерина, массовая в Восточной Азии. Инвазивна в США,
+    где известна болезненными укусами и аллергическими реакциями.
+  tactics: >
+    Опушки и сады вечером после дождя. Гнёзда под камнями
+    и в гнилой древесине.
+
+- id: myrmicaria_brunnea
+  name_ru: Мирмикария
+  name_sci: Myrmicaria brunnea
+  status: interesting
+  habitats: [forest_edge, meadow, park]
+  regions:
+    # Сверено с GBIF: в рамке юга Китая была ровно одна находка.
+    # Вид индийский и индокитайский, до Гуандуна не доходит.
+    - bbox: [5.0, 72.0, 26.0, 105.0]
+  months: [4, 5, 6, 7, 8, 9]
+  peak_months: [5, 6]
+  anchor: sunset
+  win_start_min: -60
+  win_end_min: 120
+  temp_min: 23
+  temp_opt: [25, 31]
+  temp_max: 36
+  temp_floor: 19            # оценка, тропик
+  vpd_max: 0.85             # оценка
+  vpd_ceiling: 1.45         # оценка
+  soil_moisture_min: 0.21   # оценка
+  rain_prev_mm: 2.5
+  wind_max: 4
+  wind_ceiling: 5.2         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Загнутое книзу брюшко и характерная поза с задранным жалом.
+    Крупные земляные гнёзда, колонны фуражиров по тропам.
+  tactics: >
+    Вечер после дождя у лесных дорог. Матка крупная,
+    с тем же характерным силуэтом брюшка.
+
+- id: crematogaster_rogenhoferi
+  name_ru: Крематогастер
+  name_sci: Crematogaster rogenhoferi
+  status: dominant
+  habitats: [forest_edge, park, city]
+  regions:
+    - bbox: [18.0, 92.0, 28.0, 122.0]
+  months: [3, 4, 5, 6, 7, 8, 9, 10]
+  peak_months: [5, 6, 9]
+  anchor: sunset
+  win_start_min: -90
+  win_end_min: 90
+  temp_min: 23
+  temp_opt: [25, 32]
+  temp_max: 37
+  temp_floor: 19            # оценка, тропик
+  vpd_max: 0.9              # оценка
+  vpd_ceiling: 1.55         # оценка
+  soil_moisture_min: 0.19   # оценка
+  rain_prev_mm: 2.0
+  wind_max: 4
+  wind_ceiling: 5.2         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Сердцевидное брюшко, которое задирает над спиной при тревоге.
+    Строит крупные картонные гнёзда на ветвях.
+  tactics: >
+    Вечер, деревья с картонными гнёздами на ветвях.
+    Летят массово, набрать легко.
+
+- id: tetraponera_rufonigra
+  name_ru: Тетрапонера двуцветная
+  name_sci: Tetraponera rufonigra
+  status: interesting
+  habitats: [forest_edge, park, city]
+  regions:
+    - bbox: [18.0, 92.0, 26.0, 120.0]
+  months: [4, 5, 6, 7, 8, 9]
+  peak_months: [5, 6]
+  anchor: clock
+  hour_from: 10
+  hour_to: 17
+  temp_min: 25
+  temp_opt: [28, 34]
+  temp_max: 40
+  temp_floor: 21            # оценка, тропик
+  vpd_max: 1.2              # оценка
+  vpd_ceiling: 2.0          # оценка
+  soil_moisture_min: 0.16   # оценка
+  rain_prev_mm: 2.0
+  wind_max: 4
+  wind_ceiling: 5.2         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Длинная и тонкая, рыжая с чёрным брюшком, огромные глаза.
+    Живёт в полых ветках, дневная и очень зрячая.
+  tactics: >
+    Днём на стволах и ветках. Жалит сильно, реакция бывает тяжёлой —
+    только пинцет.
+
+- id: pheidole_noda
+  name_ru: Фейдоле нода
+  name_sci: Pheidole noda
+  status: dominant
+  habitats: [park, city, forest_edge, meadow]
+  regions:
+    - bbox: [20.0, 97.0, 32.0, 122.0]
+  months: [5, 6, 7, 8]      # сверено с GBIF: находки жмутся к июлю-августу
+  peak_months: [7, 8]
+  anchor: sunset
+  win_start_min: -60
+  win_end_min: 120
+  temp_min: 22
+  temp_opt: [25, 31]
+  temp_max: 36
+  temp_floor: 17            # оценка
+  vpd_max: 0.9              # оценка
+  vpd_ceiling: 1.55         # оценка
+  soil_moisture_min: 0.20   # оценка
+  rain_prev_mm: 2.5
+  wind_max: 4
+  wind_ceiling: 5.2         # оценка
+  founding: claustral
+  host: null
+  note: >
+    Крупная фейдоле с солдатами непропорционально большой головой.
+    В отличие от сборной группы Pheidole, определяется надёжно.
+  tactics: >
+    Вечер после дождя, мокрый бетон и свет. Растёт быстро,
+    хороший вид для начала.
+
+- id: paratrechina_longicornis
+  name_ru: Муравей-безумец
+  name_sci: Paratrechina longicornis
+  status: interesting
+  habitats: [city, park]
+  regions:
+    - bbox: [18.0, 92.0, 30.0, 124.0]
+  months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  peak_months: []
+  anchor: sunset
+  founding: budding
+  host: null
+  note: >
+    Космополит-синантроп с очень длинными усами и бестолковой,
+    рваной манерой бегать. Расселяется почкованием вместе с человеком,
+    лёта маток практически нет.
+  tactics: >
+    Заводится фрагментом колонии. Многоматочный, легко живёт в квартире,
+    но по той же причине легко и сбегает.
