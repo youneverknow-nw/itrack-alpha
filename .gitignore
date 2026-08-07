@@ -9,4 +9,11 @@ iphone-bot/.env
 iphone-bot/tests/fixtures/avito_real.html
 iphone-bot/tests/fixtures/avito_search.html
 iphone-bot/logs/
+antflight-bot/.env
+*.db
+*.db-wal
+*.db-shm
+*.lock
+antflight-bot/bot.log
+.DS_Store
 

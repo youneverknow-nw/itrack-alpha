@@ -1,0 +1,19 @@
+services:
+  antflight-bot:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      # SQLite на томе: база переживает пересборку образа.
+      - antflight-data:/data
+      # База видов пробрасывается наружу — её правят руками, и бот
+      # перечитывает файл по mtime без перезапуска контейнера.
+      - ./bot/data/species.yaml:/app/bot/data/species.yaml:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  antflight-data:
